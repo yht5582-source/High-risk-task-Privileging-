@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>腎臟科高風險醫療行為 — 醫師授權與再授權認證儀表板</title>
+<style>
+  :root {
+    --bg-page: #FDFBF7;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F7F4EF;
+    --bg-warm-tint: #FFF8EB;
+    --primary: #D97706;
+    --primary-hover: #B45309;
+    --accent: #E06D53;
+    --accent-soft: #FDECE8;
+    --text-main: #2D2522;
+    --text-secondary: #5C504A;
+    --text-muted: #8A7B73;
+    --border: #E8E0D5;
+    --border-strong: #D6C9B8;
+
+    --green-bg: #ECFDF5;
+    --green-txt: #1F6F50;
+    --green-border: #A7F3D0;
+
+    --amber-bg: #FEF3C7;
+    --amber-txt: #B45309;
+    --amber-border: #FDE68A;
+
+    --red-bg: #FEE2E2;
+    --red-txt: #B91C1C;
+    --red-border: #FECACA;
+
+    --gray-bg: #F3EFEA;
+    --gray-txt: #6B5E57;
+
+    --shadow-sm: 0 1px 3px rgba(45, 37, 34, 0.06);
+    --shadow-md: 0 4px 14px rgba(45, 37, 34, 0.08);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .top-header {
+    background: linear-gradient(135deg, #2D2522 0%, #4A3831 100%);
+    color: #FDFBF7;
+    padding: 20px 28px;
+    border-bottom: 4px solid var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+  }
+  .brand-title h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .brand-title p {
+    font-size: 0.85rem;
+    color: #E6DDD4;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background-color: var(--primary);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+  .btn-accent {
+    background-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn-accent:hover { background-color: #C85A41; transform: translateY(-1px); }
+  .btn-ghost-dark {
+    background-color: rgba(255,255,255,0.1);
+    color: #FDFBF7;
+    border-color: rgba(255,255,255,0.22);
+  }
+  .btn-ghost-dark:hover { background-color: rgba(255,255,255,0.2); }
+  .btn-outline {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+  .btn-outline:hover { background-color: var(--bg-subtle); border-color: var(--primary); }
+  .btn-danger-outline {
+    background-color: transparent;
+    color: var(--red-txt);
+    border-color: var(--red-border);
+  }
+  .btn-danger-outline:hover { background-color: var(--red-bg); }
+  .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .nav-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-tab:hover { color: var(--primary); background-color: var(--bg-page); }
+  .nav-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .nav-badge {
+    font-size: 0.72rem;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background-color: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .nav-tab.active .nav-badge {
+    background-color: var(--amber-bg);
+    color: var(--amber-txt);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 24px 28px 60px;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background-color: var(--primary);
+  }
+  .kpi-card.kpi-green::before { background-color: var(--green-txt); }
+  .kpi-card.kpi-red::before { background-color: var(--red-txt); }
+  .kpi-card.kpi-amber::before { background-color: var(--primary); }
+  .kpi-card.kpi-coral::before { background-color: var(--accent); }
+  .kpi-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.15;
+  }
+  .kpi-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  /* Cards & Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .container { padding: 16px; }
+    .top-header { padding: 16px; }
+    .nav-inner { padding: 0 12px; }
+  }
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green-txt); border: 1px solid var(--green-border); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-txt); border: 1px solid var(--amber-border); }
+  .badge-red { background: var(--red-bg); color: var(--red-txt); border: 1px solid var(--red-border); }
+  .badge-gray { background: var(--gray-bg); color: var(--gray-txt); border: 1px solid var(--border); }
+  .badge-coral { background: var(--accent-soft); color: #B84229; border: 1px solid #F7C5BA; }
+
+  /* Alert List */
+  .alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .alert-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    border-left: 4px solid var(--primary);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .alert-item:hover { background-color: var(--bg-warm-tint); }
+  .alert-item.alert-danger { border-left-color: var(--red-txt); background-color: #FFF5F5; }
+  .alert-item.alert-danger:hover { background-color: #FEE2E2; }
+  .alert-title { font-weight: 700; font-size: 0.9rem; color: var(--text-main); }
+  .alert-desc { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Tables */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="text"], input[type="date"], select, textarea {
+    font-family: inherit;
+    font-size: 0.86rem;
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  thead th {
+    background-color: #F4EFE6;
+    color: var(--text-main);
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background-color: #FCFBF9; }
+  tbody tr:hover { background-color: var(--bg-warm-tint); }
+  .clickable-row { cursor: pointer; }
+  .text-center { text-align: center; }
+
+  /* Progress Mini Bar */
+  .mini-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .mini-bar {
+    width: 48px;
+    height: 7px;
+    background-color: #EAE3D9;
+    border-radius: 99px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background-color: var(--green-txt);
+    transition: width 0.3s ease;
+  }
+  .mini-bar-fill.warn { background-color: var(--primary); }
+
+  /* Sub-pills */
+  .pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill-btn {
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pill-btn.active {
+    background-color: var(--primary);
+    color: #FFFFFF;
+    border-color: var(--primary);
+  }
+
+  /* Standards Cards */
+  .std-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .std-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius-md);
+    padding: 18px;
+  }
+  .std-card.coral { border-top-color: var(--accent); }
+  .std-card h3 {
+    font-size: 1rem;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .std-card ul {
+    padding-left: 18px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+  .std-card li { margin-bottom: 6px; }
+
+  /* Checklist */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    background: var(--bg-surface);
+  }
+  .checklist-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    margin-top: 2px;
+    cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 37, 34, 0.52);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(45, 37, 34, 0.25);
+    border: 1px solid var(--border);
+    animation: modalPop 0.2s ease;
+  }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .modal-header h2 { font-size: 1.12rem; color: var(--text-main); }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  .modal-close:hover { color: var(--text-main); }
+  .modal-body { padding: 20px 22px; }
+  .modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background-color: var(--bg-subtle);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #2D2522;
+    color: #FDFBF7;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    border-left: 4px solid var(--primary);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: all 0.25s ease;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* SVG Chart Styles */
+  .chart-container { width: 100%; overflow-x: auto; }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    justify-content: center;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Print Styles */
+  @media print {
+    .top-header { background: #FFFFFF !important; color: #000000 !important; border-bottom: 2px solid #000; box-shadow: none; padding: 10px 0; }
+    .brand-title p { color: #333 !important; }
+    .header-actions, .nav-bar, .toolbar, .pill-bar, .no-print { display: none !important; }
+    .tab-panel { display: block !important; page-break-after: always; }
+    .card, .kpi-card { box-shadow: none; border: 1px solid #CCC; break-inside: avoid; }
+    body { background: #FFFFFF; }
+    .container { padding: 10px 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand-title">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>腎臟科高風險醫療行為 — 醫師授權與再授權認證儀表板</h1>
+        <p>CKD 疾病認證 1.2.5 閉環治理系統 ｜ CRRT ・ TPE ・ 緊急透析 ・ 高風險免疫藥物治療（100% 離線可用）</p>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-primary" onclick="openPhysicianModal()">＋ 新增醫師</button>
+      <button class="btn btn-accent" onclick="openCaseModal()">＋ 登錄案例</button>
+      <button class="btn btn-ghost-dark" onclick="exportJSON()" title="匯出 JSON 備份檔">匯出備份</button>
+      <label class="btn btn-ghost-dark" style="margin:0;" title="匯入先前匯出的 JSON 檔">
+        匯入備份<input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importJSON(event)">
+      </label>
+      <button class="btn btn-ghost-dark" onclick="window.print()">列印 / PDF</button>
+    </div>
+  </div>
+</header>
+
+<!-- NAVIGATION -->
+<nav class="nav-bar no-print">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+      總覽儀表板 <span class="nav-badge" id="navAlertBadge">0 警示</span>
+    </button>
+    <button class="nav-tab" data-tab="roster" onclick="switchTab('roster', this)">
+      一頁式授權名冊 <span class="nav-badge" id="navDocCount">0</span>
+    </button>
+    <button class="nav-tab" data-tab="cases" onclick="switchTab('cases', this)">
+      四項案例清冊 <span class="nav-badge" id="navCaseCount">0</span>
+    </button>
+    <button class="nav-tab" data-tab="standards" onclick="switchTab('standards', this)">
+      認證標準與抽查檢核
+    </button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="kpi-grid" id="kpiContainer"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">四項高風險醫療行為 — 近 2 年案例量與授權人數</div>
+            <div class="card-subtitle">即時統計各項目案例總數與「可獨立／需督導」醫師分佈</div>
+          </div>
+          <span class="badge badge-amber">再授權門檻：2 年 ≥ 3 例</span>
+        </div>
+        <div class="chart-container" id="barChartArea"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#D97706;"></span>近 2 年總案例數</span>
+          <span><span class="legend-dot" style="background:#2E7D5B;"></span>可獨立人數</span>
+          <span><span class="legend-dot" style="background:#E06D53;"></span>需督導人數</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">待處理治理警示（效期 / 補強追蹤）</div>
+            <div class="card-subtitle">點擊項目可直接檢視醫師檔案並勾選補強進度</div>
+          </div>
+        </div>
+        <div class="alert-list" id="alertListArea"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">四項高風險項目 — 品質與安全稽核總表</div>
+          <div class="card-subtitle">對應 CKD 認證 1.2.5「授權—監測—再授權」閉環管理佐證</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">匯出 Excel 相容 CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="resetDemoData()">重置範例資料</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>高風險項目</th>
+              <th class="text-center">可獨立人數</th>
+              <th class="text-center">需督導人數</th>
+              <th class="text-center">未授權人數</th>
+              <th class="text-center">近 2 年總案例數</th>
+              <th class="text-center">不良事件通報數</th>
+              <th>核心稽核重點</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ROSTER -->
+  <section id="tab-roster" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">腎臟科高風險醫療行為 — 一頁式醫師授權名冊</div>
+          <div class="card-subtitle">點擊任一醫師列可開啟「個人授權檔案、補強檢核與專屬案例清單」</div>
+        </div>
+        <span class="badge badge-gray">文件編號：NEPH-PV-LIST-001</span>
+      </div>
+
+      <div class="toolbar no-print">
+        <div class="filter-group">
+          <input type="text" id="rosterSearch" placeholder="搜尋醫師姓名或職稱..." oninput="renderRoster()">
+          <select id="rosterStatusFilter" onchange="renderRoster()">
+            <option value="all">全部狀態</option>
+            <option value="valid">效期有效</option>
+            <option value="expiring">即將到期 / 已逾期</option>
+            <option value="remed">案例量未達標 (&lt;3例)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openPhysicianModal()">＋ 新增醫師</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>醫師姓名 / 職稱</th>
+              <th class="text-center">CRRT</th>
+              <th class="text-center">TPE</th>
+              <th class="text-center">緊急透析</th>
+              <th class="text-center">免疫藥物</th>
+              <th class="text-center">授權效期迄</th>
+              <th class="text-center">效期狀態</th>
+              <th class="text-center">案例量檢核</th>
+              <th class="text-center">再授權結果</th>
+              <th class="text-center no-print">操作</th>
+            </tr>
+          </thead>
+          <tbody id="rosterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CASE LOGS -->
+  <section id="tab-cases" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">四項高風險醫療行為 — 近 2 年案例清冊</div>
+          <div class="card-subtitle">新增或刪除案例時，主名冊之「近 2 年案例數」與「需補強警示」將即時連動更新</div>
+        </div>
+        <button class="btn btn-accent btn-sm no-print" onclick="openCaseModal()">＋ 登錄新案例</button>
+      </div>
+
+      <div class="pill-bar no-print" id="caseTypePills">
+        <button class="pill-btn active" onclick="setCaseFilter('ALL', this)">全部項目</button>
+        <button class="pill-btn" onclick="setCaseFilter('CRRT', this)">B1. CRRT</button>
+        <button class="pill-btn" onclick="setCaseFilter('TPE', this)">B2. TPE</button>
+        <button class="pill-btn" onclick="setCaseFilter('EHD', this)">B3. 緊急透析</button>
+        <button class="pill-btn" onclick="setCaseFilter('IMM', this)">B4. 高風險免疫藥物</button>
+      </div>
+
+      <div class="toolbar no-print">
+        <div class="filter-group">
+          <select id="caseDocFilter" onchange="renderCases()">
+            <option value="ALL">全部醫師</option>
+          </select>
+          <select id="caseAeFilter" onchange="renderCases()">
+            <option value="ALL">不良事件：全部</option>
+            <option value="Y">僅看有不良事件 (Y)</option>
+            <option value="N">無不良事件 (N)</option>
+          </select>
+          <input type="text" id="caseSearch" placeholder="搜尋適應症、病歷號、處方..." oninput="renderCases()">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>日期</th>
+              <th>醫師姓名</th>
+              <th>病歷號(遮碼)</th>
+              <th>地點/藥物群</th>
+              <th>適應症 / 診斷</th>
+              <th>角色</th>
+              <th>處方 / 檢核要點</th>
+              <th class="text-center">不良事件</th>
+              <th class="text-center no-print">刪除</th>
+            </tr>
+          </thead>
+          <tbody id="caseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: STANDARDS & AUDIT -->
+  <section id="tab-standards" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">CKD 疾病認證（1.2.5）醫師個人證據冊 — 抽查封面索引檢核</div>
+          <div class="card-subtitle">建議每位醫師彙整為單一資料夾或合併 PDF 檔，依下列順序備審</div>
+        </div>
+        <span class="badge badge-green" id="auditProgressBadge">完成 0 / 4</span>
+      </div>
+      <div id="auditChecklistArea"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">四項高風險醫療行為 — 授權與再授權管理標準（定稿版）</div>
+          <div class="card-subtitle">共同規範：每 2 年再授權一次、近 2 年須 ≥ 3 例；未達者須完成「課程 2 場＋受督導 ≥ 1 例＋能力再評核通過」</div>
+        </div>
+      </div>
+      <div class="std-grid">
+        <div class="std-card">
+          <h3>1. CRRT（連續性腎臟替代治療） <span class="badge badge-amber">2年≥3例</span></h3>
+          <ul>
+            <li><strong>授權範圍</strong>：適應症判斷與啟動、模式／劑量／超濾／抗凝處方、併發症處置（低血壓、濾器凝血、電解質異常）、停止或轉換模式。</li>
+            <li><strong>品質監測</strong>：處方稽核合格率、濾器凝血與電解質異常監測及檢討。</li>
+            <li><strong>停權／限權</strong>：重大不良事件未完成 RCA、連續 12 個月無案例或重大違規未改善。</li>
+          </ul>
+        </div>
+        <div class="std-card coral">
+          <h3>2. TPE（治療性血漿置換） <span class="badge badge-amber">2年≥3例</span></h3>
+          <ul>
+            <li><strong>授權範圍</strong>：適應症判斷（如 TTP、ANCA 血管炎）、交換量／頻率／替代液（白蛋白或 FFP）與抗凝處方、血品管理及過敏／輸血反應處置。</li>
+            <li><strong>品質監測</strong>：血品與輸血反應紀錄完整率；重大輸血反應（TRALI/TACO）須完成 RCA 與再評核。</li>
+            <li><strong>停權／限權</strong>：同共同規範。</li>
+          </ul>
+        </div>
+        <div class="std-card">
+          <h3>3. 緊急透析（急性啟動 HD） <span class="badge badge-amber">2年≥3例</span></h3>
+          <ul>
+            <li><strong>授權範圍</strong>：高鉀、肺水腫、重度酸中毒、尿毒症併發症之啟動決策與急診／ICU 跨科溝通、緊急透析處方（血流量/UF/鉀鈣浴/抗凝）與透析中急症處置。</li>
+            <li><strong>品質監測</strong>：適應症與處方合理性抽樣稽核、透析中低血壓／心律不整／急救事件檢討。</li>
+            <li><strong>停權／限權</strong>：處方重大缺失且未改善者啟動限權。</li>
+          </ul>
+        </div>
+        <div class="std-card coral">
+          <h3>4. 高風險免疫藥物治療 <span class="badge badge-amber">2年≥3例</span></h3>
+          <ul>
+            <li><strong>涵蓋藥物</strong>：高劑量類固醇（含 Pulse）、Cyclophosphamide、MMF、TAC/CSA、生物製劑（如 Rituximab）及感染預防策略。</li>
+            <li><strong>制度化檢核</strong>：須落實「免疫治療前檢核表」（HBV/HCV、TB/IGRA、CBC、LFT、PJP 預防）與定期追蹤監測。</li>
+            <li><strong>品質監測</strong>：檢核表完成率、嚴重感染／骨髓抑制住院／HBV 再活化檢討。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL: PHYSICIAN DETAIL -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="detailModalTitle">醫師個人授權檔案</h2>
+      <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="detailModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('detailModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT PHYSICIAN -->
+<div class="modal-backdrop" id="physicianModal" onclick="if(event.target===this) closeModal('physicianModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="physicianModalTitle">新增授權醫師</h2>
+      <button class="modal-close" onclick="closeModal('physicianModal')">&times;</button>
+    </div>
+    <form id="physicianForm" onsubmit="savePhysician(event)">
+      <div class="modal-body">
+        <label id="demoChoice" style="display:block;margin-bottom:12px"><input type="checkbox" id="removeDemo"> 儲存時清除原始範例醫師與模擬案例</label>
+        <input type="hidden" id="docId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>醫師姓名 *</label>
+            <input type="text" id="docName" required placeholder="例：王大明">
+          </div>
+          <div class="form-group">
+            <label>職稱 *</label>
+            <select id="docTitle">
+              <option value="主治醫師">主治醫師</option>
+              <option value="科主任">科主任</option>
+              <option value="總醫師">總醫師</option>
+              <option value="研究醫師">研究醫師</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>科別 / 單位</label>
+            <input type="text" id="docDept" value="腎臟科">
+          </div>
+          <div class="form-group">
+            <label>到職日</label>
+            <input type="date" id="docHireDate">
+          </div>
+
+          <div class="form-group">
+            <label>CRRT 授權層級</label>
+            <select id="lvlCRRT"><option value="可獨立">可獨立</option><option value="需督導">需督導</option><option value="未授權">未授權</option></select>
+          </div>
+          <div class="form-group">
+            <label>TPE 授權層級</label>
+            <select id="lvlTPE"><option value="可獨立">可獨立</option><option value="需督導">需督導</option><option value="未授權">未授權</option></select>
+          </div>
+          <div class="form-group">
+            <label>緊急透析 授權層級</label>
+            <select id="lvlEHD"><option value="可獨立">可獨立</option><option value="需督導">需督導</option><option value="未授權">未授權</option></select>
+          </div>
+          <div class="form-group">
+            <label>高風險免疫藥物 授權層級</label>
+            <select id="lvlIMM"><option value="可獨立">可獨立</option><option value="需督導">需督導</option><option value="未授權">未授權</option></select>
+          </div>
+
+          <div class="form-group">
+            <label>授權效期起 *</label>
+            <input type="date" id="docValidFrom" required>
+          </div>
+          <div class="form-group">
+            <label>授權效期迄 *</label>
+            <input type="date" id="docValidTo" required>
+          </div>
+          <div class="form-group">
+            <label>再授權結果</label>
+            <select id="docResult">
+              <option value="通過">通過</option>
+              <option value="暫緩">暫緩</option>
+              <option value="限權">限權</option>
+              <option value="停權">停權</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>核准者 / 備註</label>
+            <input type="text" id="docNote" placeholder="例：科主任核准">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('physicianModal')">取消</button>
+        <button type="submit" class="btn btn-primary">儲存醫師資料</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ADD CASE -->
+<div class="modal-backdrop" id="caseModal" onclick="if(event.target===this) closeModal('caseModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>登錄高風險醫療行為案例</h2>
+      <button class="modal-close" onclick="closeModal('caseModal')">&times;</button>
+    </div>
+    <form id="caseForm" onsubmit="saveCase(event)">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>高風險項目 *</label>
+            <select id="caseType" onchange="updateCaseFormHints()">
+              <option value="CRRT">CRRT（連續性腎臟替代治療）</option>
+              <option value="TPE">TPE（治療性血漿置換）</option>
+              <option value="EHD">緊急透析（急性啟動 HD）</option>
+              <option value="IMM">高風險免疫藥物治療</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>日期 *</label>
+            <input type="date" id="caseDate" required>
+          </div>
+          <div class="form-group">
+            <label>執行／負責醫師 *</label>
+            <select id="caseDocId" required></select>
+          </div>
+          <div class="form-group">
+            <label>病歷號（建議遮碼） *</label>
+            <input type="text" id="caseMrn" required placeholder="例：1234***8">
+          </div>
+          <div class="form-group">
+            <label id="caseLocLabel">病區（ICU / ER / 病房）</label>
+            <input type="text" id="caseLoc" placeholder="例：ICU">
+          </div>
+          <div class="form-group">
+            <label>角色</label>
+            <select id="caseRole">
+              <option value="主治">主治</option>
+              <option value="決策/處方">決策/處方</option>
+              <option value="共同照護">共同照護</option>
+              <option value="督導">督導</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>適應症／主要診斷 *</label>
+            <input type="text" id="caseDx" required placeholder="例：敗血性休克合併 AKI">
+          </div>
+          <div class="form-group full">
+            <label id="caseRxLabel">處方要點（模式／劑量／UF／抗凝 或 處方單號）</label>
+            <input type="text" id="caseRx" placeholder="例：CVVHDF / 25 mL/kg/hr / UF 100 / 無肝素">
+          </div>
+          <div class="form-group">
+            <label>是否發生併發症／不良事件</label>
+            <select id="caseAe">
+              <option value="N">N（無）</option>
+              <option value="Y">Y（有，請填寫摘要）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>督導者／審查者</label>
+            <input type="text" id="caseReviewer" placeholder="例：科主任">
+          </div>
+          <div class="form-group full">
+            <label>事件摘要／檢核備註</label>
+            <input type="text" id="caseNote" placeholder="例：無；或填寫處置摘要與 RCA 進度">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('caseModal')">取消</button>
+        <button type="submit" class="btn btn-accent">登錄並更新儀表板</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================================
+// DATA & CONSTANTS
+// =========================================================================
+const STORAGE_KEY = "nephro_privileging_dashboard_v1";
+const PROC_META = {
+  CRRT: { name: "CRRT", full: "連續性腎臟替代治療", audit: "處方稽核合格率、低血壓/電解質異常/濾器凝血檢討" },
+  TPE:  { name: "TPE", full: "治療性血漿置換", audit: "血品/替代液與輸血反應紀錄完整率、TRALI/TACO 檢討" },
+  EHD:  { name: "緊急透析", full: "緊急透析（急性啟動 HD）", audit: "適應症與處方合理性抽樣稽核、透析中急症檢討" },
+  IMM:  { name: "免疫藥物", full: "高風險免疫藥物治療", audit: "用藥前檢核表(HBV/TB/CBC/LFT)完成率與感染監測" }
+};
+const PROC_KEYS = ["CRRT", "TPE", "EHD", "IMM"];
+const THRESHOLD = 3;
+
+function getDefaultData() {
+  return {
+    physicians: [
+      {
+        id: "doc_1", name: "王大明（範例）", title: "主治醫師", dept: "腎臟科", hireDate: "2019-08-01",
+        levels: { CRRT: "可獨立", TPE: "可獨立", EHD: "可獨立", IMM: "可獨立" },
+        validFrom: "2025-01-15", validTo: "2027-01-14", result: "通過", note: "科主任核准",
+        remediation: { courses2: false, supervised1: false, reevalPass: false }
+      },
+      {
+        id: "doc_2", name: "林小華（範例）", title: "主治醫師", dept: "腎臟科", hireDate: "2022-07-01",
+        levels: { CRRT: "可獨立", TPE: "需督導", EHD: "可獨立", IMM: "可獨立" },
+        validFrom: "2025-02-01", validTo: "2027-01-31", result: "暫緩", note: "TPE 案例數未達 3 例，補強進行中",
+        remediation: { courses2: true, supervised1: false, reevalPass: false }
+      },
+      {
+        id: "doc_3", name: "陳志強（範例）", title: "總醫師", dept: "腎臟科", hireDate: "2024-08-01",
+        levels: { CRRT: "需督導", TPE: "未授權", EHD: "需督導", IMM: "需督導" },
+        validFrom: "2024-10-01", validTo: "2026-09-30", result: "暫緩", note: "效期已屆滿，待安排再授權評核",
+        remediation: { courses2: false, supervised1: false, reevalPass: false }
+      }
+    ],
+    cases: [
+      // CRRT
+      { id: "c1", type: "CRRT", date: "2025-03-12", docId: "doc_1", mrn: "1234***8", loc: "ICU", dx: "敗血性休克合併 AKI", role: "主治", rx: "CVVHDF / 25 mL/kg/hr / UF 100 / 無肝素", ae: "N", reviewer: "科主任", note: "處方單號 C250312" },
+      { id: "c2", type: "CRRT", date: "2025-07-20", docId: "doc_1", mrn: "2345***9", loc: "ICU", dx: "心因性休克併體液過負荷", role: "主治", rx: "CVVH / 25 mL/kg/hr / UF 150 / 肝素", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c3", type: "CRRT", date: "2026-01-08", docId: "doc_1", mrn: "3456***1", loc: "ICU", dx: "術後 AKI 併嚴重代謝性酸中毒", role: "督導", rx: "CVVHDF / 30 mL/kg/hr / UF 50 / 無肝素", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c4", type: "CRRT", date: "2025-05-14", docId: "doc_2", mrn: "4567***2", loc: "ICU", dx: "敗血性 AKI 併高血鉀", role: "主治", rx: "CVVHDF / 25 mL/kg/hr / UF 100 / 無肝素", ae: "Y", reviewer: "王大明", note: "濾器凝血，已更換套組並列入品管檢討" },
+      { id: "c5", type: "CRRT", date: "2025-11-03", docId: "doc_2", mrn: "5678***3", loc: "ICU", dx: "肝腎症候群併無尿", role: "主治", rx: "CVVH / 25 mL/kg/hr / UF 50 / 無肝素", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c6", type: "CRRT", date: "2026-04-19", docId: "doc_2", mrn: "6789***4", loc: "ICU", dx: "橫紋肌溶解症併 AKI", role: "主治", rx: "CVVHDF / 30 mL/kg/hr / UF 100 / 無肝素", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c7", type: "CRRT", date: "2025-09-02", docId: "doc_3", mrn: "7890***5", loc: "ICU", dx: "敗血性休克合併 AKI", role: "共同照護", rx: "CVVHDF / 25 mL/kg/hr / UF 80 / 無肝素", ae: "N", reviewer: "王大明", note: "受督導案例" },
+      // TPE
+      { id: "c8", type: "TPE", date: "2025-04-05", docId: "doc_1", mrn: "1122***3", loc: "ICU", dx: "ANCA 相關血管炎併肺出血", role: "主治", rx: "1.2 PV / QOD x 5 / FFP 8U + 5% Albumin", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c9", type: "TPE", date: "2025-08-18", docId: "doc_1", mrn: "2233***4", loc: "ICU", dx: "疑似 TTP", role: "主治", rx: "1.5 PV / QD / FFP 12U / 枸櫞酸抗凝", ae: "N", reviewer: "科主任", note: "已預防性補鈣" },
+      { id: "c10", type: "TPE", date: "2026-02-11", docId: "doc_1", mrn: "3344***5", loc: "一般病房", dx: "抗 GBM 抗體腎炎", role: "主治", rx: "1.0 PV / QOD / 5% Albumin 2500mL", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c11", type: "TPE", date: "2025-10-09", docId: "doc_2", mrn: "4455***6", loc: "ICU", dx: "重度高三酸甘油酯併胰臟炎", role: "共同照護", rx: "1.0 PV / 單次 / 5% Albumin 2000mL", ae: "Y", reviewer: "王大明", note: "輕度蕁麻疹，給藥後緩解；尚缺 2 例" },
+      // EHD
+      { id: "c12", type: "EHD", date: "2025-02-10", docId: "doc_1", mrn: "5511***2", loc: "ER", dx: "高血鉀 (K 7.1) 併心電圖變化", role: "決策/處方", rx: "2.5hr / UF 0.5L / K 2.0 / BF 200 / 無肝素", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c13", type: "EHD", date: "2025-06-15", docId: "doc_1", mrn: "6622***3", loc: "ICU", dx: "急性肺水腫合併低血氧", role: "決策/處方", rx: "3hr / UF 2.0L / K 3.0 / BF 200 / 無肝素", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c14", type: "EHD", date: "2025-12-01", docId: "doc_1", mrn: "7733***4", loc: "ER", dx: "重度代謝性酸中毒 (pH 7.12)", role: "決策/處方", rx: "2.5hr / UF 0.5L / K 3.0 / BF 180 / 無肝素", ae: "N", reviewer: "科主任", note: "" },
+      { id: "c15", type: "EHD", date: "2025-03-22", docId: "doc_2", mrn: "8844***5", loc: "ER", dx: "高血鉀 (K 6.8) 併寡尿", role: "決策/處方", rx: "2.5hr / UF 1.0L / K 2.0 / BF 200 / 無肝素", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c16", type: "EHD", date: "2025-09-14", docId: "doc_2", mrn: "9955***6", loc: "ICU", dx: "尿毒性腦病變", role: "決策/處方", rx: "2hr / UF 0.5L / K 3.0 / BF 180 / 無肝素", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c17", type: "EHD", date: "2026-03-28", docId: "doc_2", mrn: "1010***7", loc: "ER", dx: "急性肺水腫", role: "決策/處方", rx: "3hr / UF 1.8L / K 3.0 / BF 200 / 無肝素", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c18", type: "EHD", date: "2025-11-20", docId: "doc_3", mrn: "1212***8", loc: "ER", dx: "高血鉀 (K 6.6)", role: "共同照護", rx: "2.5hr / UF 0.5L / K 2.0 / BF 200 / 無肝素", ae: "N", reviewer: "王大明", note: "受督導案例" },
+      // IMM
+      { id: "c19", type: "IMM", date: "2025-01-25", docId: "doc_1", mrn: "2121***1", loc: "MMF + 類固醇Pulse", dx: "狼瘡腎炎 Class IV", role: "主治", rx: "MP 500mg x3d + MMF 2g/d（用藥前檢核:Y）", ae: "N", reviewer: "科主任", note: "PJP 預防已開立" },
+      { id: "c20", type: "IMM", date: "2025-05-30", docId: "doc_1", mrn: "3131***2", loc: "生物製劑(Rituximab)", dx: "膜性腎病變 (高風險)", role: "主治", rx: "Rituximab 1g D1/D15（HBV/TB檢核:Y）", ae: "N", reviewer: "科主任", note: "HBsAg(-), IGRA(-)" },
+      { id: "c21", type: "IMM", date: "2025-10-12", docId: "doc_1", mrn: "4141***3", loc: "CYC + 類固醇Pulse", dx: "ANCA 血管炎", role: "主治", rx: "IV CYC 500mg q2w x6（用藥前檢核:Y）", ae: "N", reviewer: "科主任", note: "追蹤 CBC/LFT 正常" },
+      { id: "c22", type: "IMM", date: "2025-04-18", docId: "doc_2", mrn: "5151***4", loc: "TAC/CSA", dx: "微小變化型腎病變復發", role: "主治", rx: "Tacrolimus 0.05mg/kg/d（血中濃度追蹤:Y）", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c23", type: "IMM", date: "2025-08-22", docId: "doc_2", mrn: "6161***5", loc: "MMF", dx: "狼瘡腎炎 Class III", role: "主治", rx: "MMF 1.5g/d + Prednisolone（檢核:Y）", ae: "N", reviewer: "王大明", note: "" },
+      { id: "c24", type: "IMM", date: "2026-02-14", docId: "doc_2", mrn: "7171***6", loc: "類固醇Pulse", dx: "IgA 腎病變快速進展", role: "主治", rx: "MP 500mg x3d 接續口服遞減（檢核:Y）", ae: "N", reviewer: "王大明", note: "已給胃保護與骨質保護" },
+      { id: "c25", type: "IMM", date: "2026-01-05", docId: "doc_3", mrn: "8181***7", loc: "類固醇Pulse", dx: "狼瘡腎炎", role: "共同照護", rx: "MP 500mg x3d（用藥前檢核:Y）", ae: "N", reviewer: "王大明", note: "受王大明醫師督導" }
+    ],
+    auditChecks: [true, true, false, false]
+  };
+}
+
+let state = loadState();
+let currentCaseType = "ALL";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return getDefaultData();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// =========================================================================
+// BUSINESS LOGIC HELPERS
+// =========================================================================
+function getExpiryStatus(validToStr) {
+  if (!validToStr) return { code: "missing", label: "未填效期", badge: "badge-gray", days: null };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const exp = new Date(validToStr + "T00:00:00");
+  const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { code: "expired", label: `已逾期 (${Math.abs(diffDays)}天)`, badge: "badge-red", days: diffDays };
+  if (diffDays <= 90) return { code: "expiring", label: `即將到期 (${diffDays}天)`, badge: "badge-amber", days: diffDays };
+  return { code: "valid", label: "有效", badge: "badge-green", days: diffDays };
+}
+
+function inReviewWindow(date) {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const start = new Date(today);
+  start.setFullYear(start.getFullYear()-2);
+  const day = new Date(date + "T00:00:00");
+  return day >= start && day <= today;
+}
+
+function getDocCaseCounts(docId) {
+  const counts = { CRRT: 0, TPE: 0, EHD: 0, IMM: 0 };
+  state.cases.forEach(c => {
+    if (inReviewWindow(c.date) && c.docId === docId && counts[c.type] !== undefined) counts[c.type]++;
+  });
+  return counts;
+}
+
+function getDocCompliance(doc) {
+  const counts = getDocCaseCounts(doc.id);
+  const deficient = [];
+  PROC_KEYS.forEach(k => {
+    if (doc.levels[k] && doc.levels[k] !== "未授權" && counts[k] < THRESHOLD) {
+      deficient.push({ key: k, name: PROC_META[k].name, count: counts[k] });
+    }
+  });
+  return {
+    counts,
+    deficient,
+    isCompliant: deficient.length === 0
+  };
+}
+
+function getLevelBadge(lvl) {
+  if (lvl === "可獨立") return `<span class="badge badge-green">可獨立</span>`;
+  if (lvl === "需督導") return `<span class="badge badge-amber">需督導</span>`;
+  return `<span class="badge badge-gray">未授權</span>`;
+}
+
+function getResultBadge(res) {
+  if (res === "通過") return `<span class="badge badge-green">通過</span>`;
+  if (res === "暫緩") return `<span class="badge badge-amber">暫緩</span>`;
+  return `<span class="badge badge-red">${res || "未填"}</span>`;
+}
+
+function getDocName(docId) {
+  const d = state.physicians.find(p => p.id === docId);
+  return d ? d.name : "(已刪除醫師)";
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, s => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// =========================================================================
+// NAVIGATION
+// =========================================================================
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+}
+
+// =========================================================================
+// RENDER ALL
+// =========================================================================
+function renderAll() {
+  renderDashboard();
+  renderRoster();
+  populateCaseDocDropdowns();
+  renderCases();
+  renderAuditChecklist();
+}
+
+function renderDashboard() {
+  const totalDocs = state.physicians.length;
+  let validCount = 0, alertExpCount = 0, compliantCount = 0, remedCount = 0;
+  const alerts = [];
+
+  state.physicians.forEach(doc => {
+    const exp = getExpiryStatus(doc.validTo);
+    const comp = getDocCompliance(doc);
+    if (exp.code === "valid") validCount++;
+    if (exp.code === "expired" || exp.code === "expiring") {
+      alertExpCount++;
+      alerts.push({
+        docId: doc.id,
+        severity: exp.code === "expired" ? "danger" : "warn",
+        title: `${doc.name} — 授權效期${exp.label}`,
+        desc: `效期迄日：${doc.validTo}｜目前再授權結果：${doc.result}`
+      });
+    }
+    if (comp.isCompliant) {
+      compliantCount++;
+    } else {
+      remedCount++;
+      const defStr = comp.deficient.map(d => `${d.name}(${d.count}/${THRESHOLD}例)`).join("、");
+      const r = doc.remediation || {};
+      const doneSteps = [r.courses2, r.supervised1, r.reevalPass].filter(Boolean).length;
+      alerts.push({
+        docId: doc.id,
+        severity: "warn",
+        title: `${doc.name} — 案例量未達門檻，需啟動補強`,
+        desc: `未達項：${defStr}｜補強進度：${doneSteps}/3 項完成`
+      });
+    }
+  });
+
+  // Update Nav Badges
+  document.getElementById("navAlertBadge").textContent = `${alerts.length} 警示`;
+  document.getElementById("navDocCount").textContent = totalDocs;
+  document.getElementById("navCaseCount").textContent = state.cases.length;
+
+  // KPI Cards
+  const compRate = totalDocs ? Math.round((compliantCount / totalDocs) * 100) : 0;
+  document.getElementById("kpiContainer").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">納管授權醫師總數</div>
+      <div class="kpi-value">${totalDocs} <span style="font-size:0.95rem;font-weight:600;color:var(--text-muted)">位</span></div>
+      <div class="kpi-sub">涵蓋 4 項腎臟科高風險行為</div>
+    </div>
+    <div class="kpi-card kpi-green">
+      <div class="kpi-label">效期有效醫師</div>
+      <div class="kpi-value" style="color:var(--green-txt)">${validCount} <span style="font-size:0.95rem;font-weight:600;">位</span></div>
+      <div class="kpi-sub">再授權週期：每 2 年重審</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">即將到期 ／ 已逾期</div>
+      <div class="kpi-value" style="color:${alertExpCount > 0 ? 'var(--red-txt)' : 'var(--green-txt)'}">${alertExpCount} <span style="font-size:0.95rem;font-weight:600;">位</span></div>
+      <div class="kpi-sub">90 天內屆滿或已逾期警示</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-label">案例量全數達標率</div>
+      <div class="kpi-value">${compRate}%</div>
+      <div class="kpi-sub">${compliantCount} / ${totalDocs} 位醫師達標 (≥${THRESHOLD}例/項)</div>
+    </div>
+    <div class="kpi-card kpi-coral">
+      <div class="kpi-label">需補強訓練醫師</div>
+      <div class="kpi-value" style="color:${remedCount > 0 ? 'var(--accent)' : 'var(--green-txt)'}">${remedCount} <span style="font-size:0.95rem;font-weight:600;">位</span></div>
+      <div class="kpi-sub">課程2場＋受督導≥1例＋再評核</div>
+    </div>
+  `;
+
+  // Alerts Panel
+  const alertEl = document.getElementById("alertListArea");
+  if (alerts.length === 0) {
+    alertEl.innerHTML = `<div style="padding:28px;text-align:center;color:var(--green-txt);background:var(--green-bg);border-radius:8px;font-weight:600;">所有納管醫師效期皆有效且案例量全數達標！</div>`;
+  } else {
+    alertEl.innerHTML = alerts.map(a => `
+      <div class="alert-item ${a.severity === 'danger' ? 'alert-danger' : ''}" onclick="openDetailModal('${a.docId}')">
+        <div>
+          <div class="alert-title">${escapeHtml(a.title)}</div>
+          <div class="alert-desc">${escapeHtml(a.desc)}</div>
+        </div>
+        <span class="btn btn-outline btn-sm">檢視</span>
+      </div>
+    `).join("");
+  }
+
+  // Summary Table + SVG Chart Data
+  const stats = PROC_KEYS.map(k => {
+    let indep = 0, sup = 0, none = 0;
+    state.physicians.forEach(d => {
+      if (d.levels[k] === "可獨立") indep++;
+      else if (d.levels[k] === "需督導") sup++;
+      else none++;
+    });
+    const procCases = state.cases.filter(c => c.type === k);
+    const aeCount = procCases.filter(c => c.ae === "Y").length;
+    return { key: k, name: PROC_META[k].name, indep, sup, none, totalCases: procCases.length, aeCount, audit: PROC_META[k].audit };
+  });
+
+  const sumTotals = stats.reduce((acc, s) => ({
+    indep: acc.indep + s.indep, sup: acc.sup + s.sup, none: acc.none + s.none,
+    totalCases: acc.totalCases + s.totalCases, aeCount: acc.aeCount + s.aeCount
+  }), { indep: 0, sup: 0, none: 0, totalCases: 0, aeCount: 0 });
+
+  document.getElementById("summaryTableBody").innerHTML = stats.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong> <span style="font-size:0.78rem;color:var(--text-muted)">(${PROC_META[s.key].full})</span></td>
+      <td class="text-center"><span class="badge badge-green">${s.indep}</span></td>
+      <td class="text-center"><span class="badge badge-amber">${s.sup}</span></td>
+      <td class="text-center"><span class="badge badge-gray">${s.none}</span></td>
+      <td class="text-center"><strong>${s.totalCases}</strong></td>
+      <td class="text-center">${s.aeCount > 0 ? `<span class="badge badge-red">${s.aeCount} 件</span>` : `<span class="badge badge-green">0 件</span>`}</td>
+      <td style="font-size:0.82rem;color:var(--text-secondary)">${s.audit}</td>
+    </tr>
+  `).join("") + `
+    <tr style="background:#F4EFE6;font-weight:700;">
+      <td>合計</td>
+      <td class="text-center">${sumTotals.indep}</td>
+      <td class="text-center">${sumTotals.sup}</td>
+      <td class="text-center">${sumTotals.none}</td>
+      <td class="text-center">${sumTotals.totalCases}</td>
+      <td class="text-center">${sumTotals.aeCount} 件</td>
+      <td style="font-size:0.82rem;color:var(--text-muted)">每 2 年定期重審與品質閉環稽核</td>
+    </tr>
+  `;
+
+  renderBarChart(stats);
+}
+
+function renderBarChart(stats) {
+  const maxVal = Math.max(8, ...stats.map(s => Math.max(s.totalCases, s.indep, s.sup)));
+  const svgW = 540, svgH = 230;
+  const padL = 38, padR = 16, padT = 20, padB = 38;
+  const chartW = svgW - padL - padR;
+  const chartH = svgH - padT - padB;
+  const groupW = chartW / stats.length;
+  const barW = 24;
+
+  let gridLines = "";
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const val = Math.round((maxVal / steps) * i);
+    const y = padT + chartH - (chartH * i / steps);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#E8E0D5" stroke-dasharray="${i===0?'':'3,3'}"/>`;
+    gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8A7B73">${val}</text>`;
+  }
+
+  let bars = "";
+  stats.forEach((s, idx) => {
+    const cx = padL + groupW * idx + groupW / 2;
+    const items = [
+      { v: s.totalCases, color: "#D97706", offset: -barW - 3 },
+      { v: s.indep, color: "#2E7D5B", offset: 0 },
+      { v: s.sup, color: "#E06D53", offset: barW + 3 }
+    ];
+    items.forEach(it => {
+      const h = (it.v / maxVal) * chartH;
+      const y = padT + chartH - h;
+      const x = cx + it.offset - barW / 2;
+      bars += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" rx="4" fill="${it.color}"></rect>`;
+      bars += `<text x="${x + barW/2}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#2D2522">${it.v}</text>`;
+    });
+    bars += `<text x="${cx}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#2D2522">${s.name}</text>`;
+  });
+
+  document.getElementById("barChartArea").innerHTML = `
+    <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="max-height:245px;display:block;">
+      ${gridLines}
+      ${bars}
+    </svg>
+  `;
+}
+
+function renderRoster() {
+  const q = (document.getElementById("rosterSearch").value || "").trim().toLowerCase();
+  const statusF = document.getElementById("rosterStatusFilter").value;
+  const tbody = document.getElementById("rosterTableBody");
+
+  const filtered = state.physicians.filter(doc => {
+    if (q && !(doc.name.toLowerCase().includes(q) || doc.title.toLowerCase().includes(q))) return false;
+    const exp = getExpiryStatus(doc.validTo);
+    const comp = getDocCompliance(doc);
+    if (statusF === "valid" && exp.code !== "valid") return false;
+    if (statusF === "expiring" && !(exp.code === "expiring" || exp.code === "expired")) return false;
+    if (statusF === "remed" && comp.isCompliant) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="text-center" style="padding:28px;color:var(--text-muted)">無符合條件的醫師資料</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(doc => {
+    const exp = getExpiryStatus(doc.validTo);
+    const comp = getDocCompliance(doc);
+
+    const cellProc = (k) => {
+      const lvl = doc.levels[k];
+      const cnt = comp.counts[k];
+      if (lvl === "未授權") return `<div class="text-center">${getLevelBadge(lvl)}</div>`;
+      const ok = cnt >= THRESHOLD;
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          ${getLevelBadge(lvl)}
+          <span style="font-size:0.75rem;font-weight:700;color:${ok ? 'var(--green-txt)' : 'var(--amber-txt)'}">${cnt}/${THRESHOLD} 例 ${ok ? '✓' : '⚠'}</span>
+        </div>
+      `;
+    };
+
+    return `
+      <tr class="clickable-row" onclick="openDetailModal('${doc.id}')">
+        <td>
+          <strong>${escapeHtml(doc.name)}</strong>
+          <div style="font-size:0.78rem;color:var(--text-muted)">${escapeHtml(doc.title)} ・ ${escapeHtml(doc.dept)}</div>
+        </td>
+        <td>${cellProc("CRRT")}</td>
+        <td>${cellProc("TPE")}</td>
+        <td>${cellProc("EHD")}</td>
+        <td>${cellProc("IMM")}</td>
+        <td class="text-center" style="white-space:nowrap;">${escapeHtml(doc.validTo)}</td>
+        <td class="text-center"><span class="badge ${exp.badge}">${exp.label}</span></td>
+        <td class="text-center">${comp.isCompliant ? `<span class="badge badge-green">全數達標</span>` : `<span class="badge badge-amber">需補強 (${comp.deficient.length}項)</span>`}</td>
+        <td class="text-center">${getResultBadge(doc.result)}</td>
+        <td class="text-center no-print" onclick="event.stopPropagation()">
+          <button class="btn btn-outline btn-sm" onclick="openPhysicianModal('${doc.id}')">編輯</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function populateCaseDocDropdowns() {
+  const filterSel = document.getElementById("caseDocFilter");
+  const curVal = filterSel.value;
+  filterSel.innerHTML = `<option value="ALL">全部醫師</option>` +
+    state.physicians.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
+  filterSel.value = curVal || "ALL";
+
+  const modalSel = document.getElementById("caseDocId");
+  modalSel.innerHTML = state.physicians.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.title)})</option>`).join("");
+}
+
+function setCaseFilter(type, btn) {
+  currentCaseType = type;
+  document.querySelectorAll("#caseTypePills .pill-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCases();
+}
+
+function renderCases() {
+  const docF = document.getElementById("caseDocFilter").value;
+  const aeF = document.getElementById("caseAeFilter").value;
+  const q = (document.getElementById("caseSearch").value || "").trim().toLowerCase();
+  const tbody = document.getElementById("caseTableBody");
+
+  const filtered = state.cases
+    .filter(c => {
+      if (currentCaseType !== "ALL" && c.type !== currentCaseType) return false;
+      if (docF !== "ALL" && c.docId !== docF) return false;
+      if (aeF !== "ALL" && c.ae !== aeF) return false;
+      if (q) {
+        const hay = `${c.dx} ${c.mrn} ${c.rx} ${c.loc} ${c.note} ${getDocName(c.docId)}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="text-center" style="padding:28px;color:var(--text-muted)">尚無符合條件的案例紀錄</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => `
+    <tr>
+      <td><span class="badge ${c.type==='CRRT'||c.type==='EHD' ? 'badge-amber' : 'badge-coral'}">${PROC_META[c.type].name}</span></td>
+      <td style="white-space:nowrap;">${escapeHtml(c.date)}</td>
+      <td style="white-space:nowrap;"><strong>${escapeHtml(getDocName(c.docId))}</strong></td>
+      <td style="white-space:nowrap;font-family:monospace;">${escapeHtml(c.mrn)}</td>
+      <td>${escapeHtml(c.loc)}</td>
+      <td>${escapeHtml(c.dx)}</td>
+      <td style="white-space:nowrap;">${escapeHtml(c.role)}</td>
+      <td style="font-size:0.82rem;max-width:240px;">${escapeHtml(c.rx)}${c.note ? `<div style="color:var(--text-muted);margin-top:2px;">註：${escapeHtml(c.note)}</div>` : ''}</td>
+      <td class="text-center">${c.ae === "Y" ? `<span class="badge badge-red">Y 通報</span>` : `<span class="badge badge-green">N</span>`}</td>
+      <td class="text-center no-print">
+        <button class="btn btn-danger-outline btn-sm" onclick="deleteCase('${c.id}')">刪除</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderAuditChecklist() {
+  const items = [
+    { title: "1. 高風險醫療行為授權／再授權評核表（該項）", desc: "依項目檢附附件 1～4（含訓練證明、案例數、DOPS／病例審查與科主任簽核）。" },
+    { title: "2. 近 2 年案例清冊（該項）", desc: "可由本儀表板或 Excel 分頁依醫師篩選匯出列印，病歷號遮碼但須可供回溯。" },
+    { title: "3. 抽樣病歷／處方／治療紀錄", desc: "對應案例清冊序號，佐證適應症合理性、處方完整性；免疫藥物治療必附「用藥前檢核表」紀錄。" },
+    { title: "4. 未達門檻補強佐證（如適用）", desc: "近 2 年未達 3 例者：須檢附院內／院外補強課程 2 場證明＋受督導 ≥ 1 例紀錄＋能力再評核通過紀錄。" }
+  ];
+  const checks = state.auditChecks || [false, false, false, false];
+  const done = checks.filter(Boolean).length;
+  document.getElementById("auditProgressBadge").textContent = `完成 ${done} / ${items.length}`;
+
+  document.getElementById("auditChecklistArea").innerHTML = items.map((it, idx) => `
+    <label class="checklist-item" style="cursor:pointer;">
+      <input type="checkbox" ${checks[idx] ? "checked" : ""} onchange="toggleAuditCheck(${idx}, this.checked)">
+      <div>
+        <div style="font-weight:700;font-size:0.92rem;color:var(--text-main);${checks[idx] ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${it.title}</div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">${it.desc}</div>
+      </div>
+    </label>
+  `).join("");
+}
+
+function toggleAuditCheck(idx, checked) {
+  if (!state.auditChecks) state.auditChecks = [false, false, false, false];
+  state.auditChecks[idx] = checked;
+  saveState();
+  renderAuditChecklist();
+}
+
+// =========================================================================
+// MODALS & CRUD
+// =========================================================================
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openDetailModal(docId) {
+  const doc = state.physicians.find(p => p.id === docId);
+  if (!doc) return;
+  const exp = getExpiryStatus(doc.validTo);
+  const comp = getDocCompliance(doc);
+  const docCases = state.cases.filter(c => inReviewWindow(c.date) && c.docId === doc.id).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+  const r = doc.remediation || { courses2: false, supervised1: false, reevalPass: false };
+
+  document.getElementById("detailModalTitle").textContent = `${doc.name}（${doc.title}）— 個人授權檔案`;
+
+  const procCards = PROC_KEYS.map(k => {
+    const lvl = doc.levels[k];
+    const cnt = comp.counts[k];
+    const pct = Math.min(100, Math.round((cnt / THRESHOLD) * 100));
+    const ok = lvl === "未授權" || cnt >= THRESHOLD;
+    return `
+      <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>${PROC_META[k].name}</strong>
+          ${getLevelBadge(lvl)}
+        </div>
+        ${lvl === "未授權" ? `<div style="font-size:0.8rem;color:var(--text-muted)">未申請此項授權</div>` : `
+          <div class="mini-progress-wrap">
+            <div class="mini-bar" style="flex:1;height:8px;"><div class="mini-bar-fill ${ok?'':'warn'}" style="width:${pct}%"></div></div>
+            <span style="color:${ok?'var(--green-txt)':'var(--amber-txt)'}">${cnt} / ${THRESHOLD} 例</span>
+          </div>
+        `}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("detailModalBody").innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="font-size:0.86rem;color:var(--text-secondary);">
+        科別：<strong>${escapeHtml(doc.dept)}</strong> ｜ 到職日：${escapeHtml(doc.hireDate || "—")} ｜ 效期：<strong>${escapeHtml(doc.validFrom)} ～ ${escapeHtml(doc.validTo)}</strong>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <span class="badge ${exp.badge}">${exp.label}</span>
+        ${getResultBadge(doc.result)}
+      </div>
+    </div>
+
+    <div style="font-weight:700;margin-bottom:8px;font-size:0.92rem;">四項高風險權限與近 2 年案例達標進度</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px;">
+      ${procCards}
+    </div>
+
+    ${!comp.isCompliant ? `
+      <div style="background:var(--bg-warm-tint);border:1px solid var(--amber-border);border-radius:10px;padding:14px;margin-bottom:18px;">
+        <div style="font-weight:700;color:var(--amber-txt);margin-bottom:8px;font-size:0.9rem;">未達門檻補強機制追蹤（需 3 項全數完成始得續予授權）</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:0.85rem;cursor:pointer;">
+          <input type="checkbox" ${r.courses2?'checked':''} onchange="updateRemediation('${doc.id}','courses2',this.checked)"> 完成院內／院外相關補強訓練課程 2 場
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:0.85rem;cursor:pointer;">
+          <input type="checkbox" ${r.supervised1?'checked':''} onchange="updateRemediation('${doc.id}','supervised1',this.checked)"> 完成受督導執行至少 1 例（附督導紀錄）
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+          <input type="checkbox" ${r.reevalPass?'checked':''} onchange="updateRemediation('${doc.id}','reevalPass',this.checked)"> 通過能力再評核（DOPS／病例審查）
+        </label>
+      </div>
+    ` : ''}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:0.92rem;">個人近 2 年案例清冊（共 ${docCases.length} 例）</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal');openPhysicianModal('${doc.id}')">編輯醫師</button>
+        <button class="btn btn-danger-outline btn-sm" onclick="deletePhysician('${doc.id}')">刪除此醫師</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>項目</th><th>日期</th><th>病歷號</th><th>診斷 / 適應症</th><th class="text-center">不良事件</th></tr></thead>
+        <tbody>
+          ${docCases.length ? docCases.map(c => `
+            <tr>
+              <td><span class="badge badge-amber">${PROC_META[c.type].name}</span></td>
+              <td style="white-space:nowrap;">${escapeHtml(c.date)}</td>
+              <td style="font-family:monospace;">${escapeHtml(c.mrn)}</td>
+              <td>${escapeHtml(c.dx)}</td>
+              <td class="text-center">${c.ae==='Y'?'<span class="badge badge-red">Y</span>':'<span class="badge badge-green">N</span>'}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="5" class="text-center" style="padding:18px;color:var(--text-muted)">尚無登錄案例</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  openModal("detailModal");
+}
+
+function updateRemediation(docId, field, val) {
+  const doc = state.physicians.find(p => p.id === docId);
+  if (!doc) return;
+  if (!doc.remediation) doc.remediation = { courses2: false, supervised1: false, reevalPass: false };
+  doc.remediation[field] = val;
+  saveState();
+  renderDashboard();
+  showToast("已更新補強訓練追蹤狀態");
+}
+
+function demoCleanup(data) {
+  const seed = getDefaultData();
+  const unchanged = (row, defaults) => defaults.some(original =>
+    original.id === row.id && JSON.stringify(original) === JSON.stringify(row));
+  const cases = data.cases.filter(row => !unchanged(row, seed.cases));
+  const physicians = data.physicians.filter(row =>
+    !unchanged(row, seed.physicians) || cases.some(c => c.docId === row.id));
+  return {cases, physicians};
+}
+
+function openPhysicianModal(docId) {
+  const form = document.getElementById("physicianForm");
+  form.reset();
+  const remaining = demoCleanup(state);
+  document.getElementById("demoChoice").style.display = !docId &&
+    (remaining.cases.length < state.cases.length || remaining.physicians.length < state.physicians.length) ? "block" : "none";
+  if (docId) {
+    const doc = state.physicians.find(p => p.id === docId);
+    if (!doc) return;
+    document.getElementById("physicianModalTitle").textContent = "編輯醫師授權資料";
+    document.getElementById("docId").value = doc.id;
+    document.getElementById("docName").value = doc.name;
+    document.getElementById("docTitle").value = doc.title;
+    document.getElementById("docDept").value = doc.dept;
+    document.getElementById("docHireDate").value = doc.hireDate || "";
+    document.getElementById("lvlCRRT").value = doc.levels.CRRT;
+    document.getElementById("lvlTPE").value = doc.levels.TPE;
+    document.getElementById("lvlEHD").value = doc.levels.EHD;
+    document.getElementById("lvlIMM").value = doc.levels.IMM;
+    document.getElementById("docValidFrom").value = doc.validFrom;
+    document.getElementById("docValidTo").value = doc.validTo;
+    document.getElementById("docResult").value = doc.result;
+    document.getElementById("docNote").value = doc.note || "";
+  } else {
+    document.getElementById("physicianModalTitle").textContent = "新增授權醫師";
+    document.getElementById("docId").value = "";
+    const today = new Date().toISOString().slice(0, 10);
+    const twoYears = new Date(new Date().setFullYear(new Date().getFullYear() + 2)).toISOString().slice(0, 10);
+    document.getElementById("docValidFrom").value = today;
+    document.getElementById("docValidTo").value = twoYears;
+  }
+  openModal("physicianModal");
+}
+
+function savePhysician(e) {
+  e.preventDefault();
+  const id = document.getElementById("docId").value;
+  const payload = {
+    id: id || "doc_" + Date.now(),
+    name: document.getElementById("docName").value.trim(),
+    title: document.getElementById("docTitle").value,
+    dept: document.getElementById("docDept").value.trim() || "腎臟科",
+    hireDate: document.getElementById("docHireDate").value,
+    levels: {
+      CRRT: document.getElementById("lvlCRRT").value,
+      TPE: document.getElementById("lvlTPE").value,
+      EHD: document.getElementById("lvlEHD").value,
+      IMM: document.getElementById("lvlIMM").value
+    },
+    validFrom: document.getElementById("docValidFrom").value,
+    validTo: document.getElementById("docValidTo").value,
+    result: document.getElementById("docResult").value,
+    note: document.getElementById("docNote").value.trim()
+  };
+
+  if (id) {
+    const idx = state.physicians.findIndex(p => p.id === id);
+    if (idx >= 0) {
+      payload.remediation = state.physicians[idx].remediation || { courses2: false, supervised1: false, reevalPass: false };
+      state.physicians[idx] = payload;
+    }
+    showToast("已更新醫師授權資料");
+  } else {
+    payload.remediation = { courses2: false, supervised1: false, reevalPass: false };
+    if (document.getElementById("removeDemo").checked) Object.assign(state, demoCleanup(state));
+    state.physicians.push(payload);
+    showToast("已新增授權醫師");
+  }
+  saveState();
+  closeModal("physicianModal");
+  renderAll();
+}
+
+function deletePhysician(docId) {
+  if (!confirm("確定要刪除此位醫師嗎？（其關聯案例將保留於清冊中）")) return;
+  state.physicians = state.physicians.filter(p => p.id !== docId);
+  saveState();
+  closeModal("detailModal");
+  renderAll();
+  showToast("已刪除醫師資料");
+}
+
+function openCaseModal() {
+  if (state.physicians.length === 0) {
+    alert("請先新增至少一位授權醫師！");
+    return;
+  }
+  document.getElementById("caseForm").reset();
+  document.getElementById("caseDate").value = new Date().toISOString().slice(0, 10);
+  updateCaseFormHints();
+  openModal("caseModal");
+}
+
+function updateCaseFormHints() {
+  const t = document.getElementById("caseType").value;
+  const locLbl = document.getElementById("caseLocLabel");
+  const rxLbl = document.getElementById("caseRxLabel");
+  if (t === "IMM") {
+    locLbl.textContent = "藥物群（類固醇Pulse / CYC / MMF / TAC / Rituximab）";
+    rxLbl.textContent = "用藥方案與用藥前檢核摘要（HBV/TB/CBC/LFT）";
+  } else if (t === "TPE") {
+    locLbl.textContent = "地點（ICU / 病房 / 透析室）";
+    rxLbl.textContent = "處方要點（交換量 / 頻率 / 替代液 / 抗凝）";
+  } else if (t === "EHD") {
+    locLbl.textContent = "啟動地點（ER / ICU / 病房）";
+    rxLbl.textContent = "透析處方要點（時間 / UF / K浴 / 血流 / 抗凝）";
+  } else {
+    locLbl.textContent = "病區（ICU / ER / 病房）";
+    rxLbl.textContent = "處方要點（模式 / 劑量 / UF / 抗凝 或 處方單號）";
+  }
+}
+
+function saveCase(e) {
+  e.preventDefault();
+  const newCase = {
+    id: "c_" + Date.now(),
+    type: document.getElementById("caseType").value,
+    date: document.getElementById("caseDate").value,
+    docId: document.getElementById("caseDocId").value,
+    mrn: document.getElementById("caseMrn").value.trim(),
+    loc: document.getElementById("caseLoc").value.trim(),
+    role: document.getElementById("caseRole").value,
+    dx: document.getElementById("caseDx").value.trim(),
+    rx: document.getElementById("caseRx").value.trim(),
+    ae: document.getElementById("caseAe").value,
+    reviewer: document.getElementById("caseReviewer").value.trim(),
+    note: document.getElementById("caseNote").value.trim()
+  };
+  state.cases.push(newCase);
+  saveState();
+  closeModal("caseModal");
+  renderAll();
+  showToast(`已登錄 ${PROC_META[newCase.type].name} 案例，名冊已同步更新`);
+}
+
+function deleteCase(caseId) {
+  if (!confirm("確定要刪除此筆案例紀錄嗎？")) return;
+  state.cases = state.cases.filter(c => c.id !== caseId);
+  saveState();
+  renderAll();
+  showToast("已刪除案例紀錄");
+}
+
+// =========================================================================
+// IMPORT / EXPORT / RESET
+// =========================================================================
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `腎臟科醫師授權備份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast("已匯出 JSON 備份檔");
+}
+
+function importJSON(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed.physicians) || !Array.isArray(parsed.cases)) throw new Error("格式不符");
+      state = parsed;
+      saveState();
+      renderAll();
+      showToast("備份資料匯入成功！");
+    } catch (err) {
+      alert("匯入失敗：請確認為本儀表板匯出的 JSON 備份檔。");
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value = "";
+}
+
+function exportCSV() {
+  const headers = ["醫師姓名","職稱","科別","CRRT層級","CRRT案例數","TPE層級","TPE案例數","緊急透析層級","緊急透析案例數","免疫治療層級","免疫治療案例數","效期起","效期迄","效期狀態","案例量檢核","再授權結果","備註"];
+  const rows = state.physicians.map(doc => {
+    const exp = getExpiryStatus(doc.validTo);
+    const comp = getDocCompliance(doc);
+    return [
+      doc.name, doc.title, doc.dept,
+      doc.levels.CRRT, comp.counts.CRRT,
+      doc.levels.TPE, comp.counts.TPE,
+      doc.levels.EHD, comp.counts.EHD,
+      doc.levels.IMM, comp.counts.IMM,
+      doc.validFrom, doc.validTo, exp.label,
+      comp.isCompliant ? "全數達標" : "需補強",
+      doc.result, doc.note || ""
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+  });
+  const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `腎臟科高風險授權名冊_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast("已匯出 Excel 相容 CSV 檔");
+}
+
+function resetDemoData() {
+  if (!confirm("確定要重置回預設的 3 位範例醫師與模擬案例嗎？")) return;
+  state = getDefaultData();
+  saveState();
+  renderAll();
+  showToast("已重置為範例資料");
+}
+
+// INIT
+renderAll();
+</script>
+</body>
+</html>
