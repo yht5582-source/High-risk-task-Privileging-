@@ -1778,6 +1778,13 @@ function demoCleanup(data) {
   return {cases, physicians};
 }
 
+// Match the local calendar dates used by review and expiry checks.
+function formatLocalDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function openPhysicianModal(docId) {
   const form = document.getElementById("physicianForm");
   form.reset();
@@ -1804,10 +1811,11 @@ function openPhysicianModal(docId) {
   } else {
     document.getElementById("physicianModalTitle").textContent = "新增授權醫師";
     document.getElementById("docId").value = "";
-    const today = new Date().toISOString().slice(0, 10);
-    const twoYears = new Date(new Date().setFullYear(new Date().getFullYear() + 2)).toISOString().slice(0, 10);
-    document.getElementById("docValidFrom").value = today;
-    document.getElementById("docValidTo").value = twoYears;
+    const today = new Date();
+    const twoYears = new Date(today);
+    twoYears.setFullYear(twoYears.getFullYear() + 2);
+    document.getElementById("docValidFrom").value = formatLocalDate(today);
+    document.getElementById("docValidTo").value = formatLocalDate(twoYears);
   }
   openModal("physicianModal");
 }
@@ -1887,7 +1895,7 @@ function openCaseModal(caseId = null) {
       document.getElementById(fieldId).value = selected[key] ?? "";
     }
   } else {
-    document.getElementById("caseDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("caseDate").value = formatLocalDate(new Date());
   }
   updateCaseFormHints();
   openModal("caseModal");
