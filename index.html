@@ -903,13 +903,13 @@
           <thead>
             <tr>
               <th>項目</th>
-              <th>日期</th>
+              <th>治療起始日</th>
               <th>醫師姓名</th>
               <th>病歷號(遮碼)</th>
               <th>地點/藥物群</th>
               <th>適應症 / 診斷</th>
               <th>角色</th>
-              <th>處方 / 檢核要點</th>
+              <th>起始處方／用藥方案與備註</th>
               <th class="text-center">不良事件</th>
               <th class="text-center no-print">刪除</th>
             </tr>
@@ -1095,8 +1095,9 @@
             </select>
           </div>
           <div class="form-group">
-            <label>日期 *</label>
-            <input type="date" id="caseDate" required>
+            <label for="caseDate">治療起始日 *</label>
+            <input type="date" id="caseDate" required aria-describedby="caseDateHint">
+            <small id="caseDateHint">請填實際開始治療的日期，非本次登錄日。</small>
           </div>
           <div class="form-group">
             <label>執行／負責醫師 *</label>
@@ -1124,7 +1125,7 @@
             <input type="text" id="caseDx" required placeholder="例：敗血性休克合併 AKI">
           </div>
           <div class="form-group full">
-            <label id="caseRxLabel">處方要點（模式／劑量／UF／抗凝 或 處方單號）</label>
+            <label id="caseRxLabel" for="caseRx">處方要點（模式／劑量／UF／抗凝 或 處方單號）</label>
             <input type="text" id="caseRx" placeholder="例：CVVHDF / 25 mL/kg/hr / UF 100 / 無肝素">
           </div>
           <div class="form-group">
@@ -1139,7 +1140,7 @@
             <input type="text" id="caseReviewer" placeholder="例：科主任">
           </div>
           <div class="form-group full">
-            <label>事件摘要／檢核備註</label>
+            <label id="caseNoteLabel" for="caseNote">事件摘要／檢核備註</label>
             <input type="text" id="caseNote" placeholder="例：無；或填寫處置摘要與 RCA 進度">
           </div>
         </div>
@@ -1740,7 +1741,7 @@ function openDetailModal(docId) {
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>項目</th><th>日期</th><th>病歷號</th><th>診斷 / 適應症</th><th class="text-center">不良事件</th></tr></thead>
+        <thead><tr><th>項目</th><th>治療起始日</th><th>病歷號</th><th>診斷 / 適應症</th><th class="text-center">不良事件</th></tr></thead>
         <tbody>
           ${docCases.length ? docCases.map(c => `
             <tr>
@@ -1906,9 +1907,22 @@ function updateCaseFormHints() {
   const t = document.getElementById("caseType").value;
   const locLbl = document.getElementById("caseLocLabel");
   const rxLbl = document.getElementById("caseRxLabel");
+  const rxInput = document.getElementById("caseRx");
+  const noteLbl = document.getElementById("caseNoteLabel");
+  const noteInput = document.getElementById("caseNote");
+  noteLbl.textContent = t === "IMM" ? "備註（起始方案補充／事件摘要）" : "事件摘要／檢核備註";
+  noteInput.placeholder = t === "IMM"
+    ? "補充起始方案與後續調整的差異；如有不良事件，記錄摘要"
+    : "例：無；或填寫處置摘要與 RCA 進度";
+  rxInput.placeholder = {
+    IMM: "記錄起始藥名、劑量與單位、途徑、頻率及用藥前檢核摘要",
+    TPE: "記錄起始交換量、頻率、替代液及抗凝方式",
+    EHD: "記錄起始透析時間、UF、K 浴、血流與抗凝",
+    CRRT: "記錄起始模式、劑量、UF、抗凝或處方單號"
+  }[t] || "";
   if (t === "IMM") {
     locLbl.textContent = "藥物群（類固醇Pulse / CYC / MMF / TAC / Rituximab）";
-    rxLbl.textContent = "用藥方案與用藥前檢核摘要（HBV/TB/CBC/LFT）";
+    rxLbl.textContent = "起始用藥方案／用藥前檢核摘要（HBV／TB／CBC／LFT）";
   } else if (t === "TPE") {
     locLbl.textContent = "地點（ICU / 病房 / 透析室）";
     rxLbl.textContent = "處方要點（交換量 / 頻率 / 替代液 / 抗凝）";
@@ -1927,7 +1941,7 @@ function saveCase(e) {
     [key, document.getElementById(fieldId).value.trim()]));
   if (!PROC_KEYS.includes(data.type) || !data.date || !data.mrn || !data.dx ||
       !state.physicians.some(d => d.id === data.docId)) {
-    showToast("請核對項目、日期、醫師、遮碼病歷號及診斷。");
+    showToast("請核對項目、治療起始日、醫師、遮碼病歷號及診斷。");
     return;
   }
   const editing = editingCaseId !== null;
