@@ -558,6 +558,13 @@
   .form-group { display: flex; flex-direction: column; gap: 5px; }
   .form-group.full { grid-column: 1 / -1; }
   .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+  #casePreMed[hidden] { display:none; }
+  #casePreMed { min-width:0; border:1px solid var(--border-strong); border-radius:8px; padding:10px 12px; }
+  #casePreMed legend { font-weight:700; padding:0 5px; }
+  .premed-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:6px 12px; }
+  .premed-grid label { display:flex; align-items:center; gap:8px; padding:5px 0; cursor:pointer; }
+  .premed-grid input { width:1.1rem; height:1.1rem; flex:none; }
+  .premed-summary { margin-top:4px; overflow-wrap:anywhere; }
 
   /* Toast */
   .toast {
@@ -1128,6 +1135,24 @@
             <label id="caseRxLabel" for="caseRx">處方要點（模式／劑量／UF／抗凝 或 處方單號）</label>
             <input type="text" id="caseRx" placeholder="例：CVVHDF / 25 mL/kg/hr / UF 100 / 無肝素">
           </div>
+          <fieldset class="form-group full" id="casePreMed" aria-describedby="casePreMedHint" hidden disabled>
+            <legend>用藥前檢核清單</legend>
+            <div class="premed-grid" id="casePreMedItems"></div>
+            <small id="casePreMedHint">只勾已核對並有紀錄的項目。未勾代表未標記完成，不等於檢驗異常；不適用或有待追蹤者，請在備註說明。勾選不代表結果正常或可開始用藥。</small>
+            <div class="form-group">
+              <label for="caseLabStatus">異常檢驗結果</label>
+              <select id="caseLabStatus" onchange="updatePreMedLabFields()">
+                <option value="">未評估／未記錄</option>
+                <option value="none">已核對，無異常</option>
+                <option value="abnormal">有異常，須註記項目</option>
+              </select>
+            </div>
+            <div class="form-group" id="caseLabDetailGroup" style="display:none">
+              <label for="caseLabDetail">異常檢驗項目 *</label>
+              <input type="text" id="caseLabDetail" aria-describedby="caseLabDetailHint" disabled>
+              <small id="caseLabDetailHint">請列出所有已發現的異常項目；可補充結果、單位及後續處理。勿填可識別病人身分的資料。</small>
+            </div>
+          </fieldset>
           <div class="form-group">
             <label>是否發生併發症／不良事件</label>
             <select id="caseAe">
@@ -1619,7 +1644,7 @@ function renderCases() {
       <td>${escapeHtml(c.loc)}</td>
       <td>${escapeHtml(c.dx)}</td>
       <td style="white-space:nowrap;">${escapeHtml(c.role)}</td>
-      <td style="font-size:0.82rem;max-width:240px;">${escapeHtml(c.rx)}${c.note ? `<div style="color:var(--text-muted);margin-top:2px;">註：${escapeHtml(c.note)}</div>` : ''}</td>
+      <td style="font-size:0.82rem;max-width:240px;">${escapeHtml(c.rx)}${preMedSummary(c)}${c.note ? `<div style="color:var(--text-muted);margin-top:2px;">註：${escapeHtml(c.note)}</div>` : ''}</td>
       <td class="text-center">${c.ae === "Y" ? `<span class="badge badge-red">Y 通報</span>` : `<span class="badge badge-green">N</span>`}</td>
       <td class="text-center no-print">
         <button type="button" class="btn btn-outline btn-sm" data-edit-case="${index}">編輯</button>
@@ -1633,6 +1658,16 @@ function renderCases() {
   tbody.querySelectorAll("[data-delete-case]").forEach(btn => {
     btn.onclick = () => deleteCase(filtered[Number(btn.dataset.deleteCase)].id);
   });
+}
+
+function preMedSummary(c) {
+  if (c.type !== "IMM") return "";
+  const done = PRE_MED_CHECKS.filter(([key]) => Array.isArray(c.preMedChecks) && c.preMedChecks.includes(key))
+    .map(([, , short]) => short);
+  const findings = c.preMedLabStatus === "abnormal"
+    ? "有異常：" + (escapeHtml(c.preMedLabDetail || "") || "未註記項目")
+    : c.preMedLabStatus === "none" ? "已核對，無異常" : "未評估／未記錄";
+  return `<div class="premed-summary"><strong>用藥前已核對：</strong>${done.length ? done.join("、") : "尚未勾選"}<br><strong>異常檢驗：</strong>${findings}</div>`;
 }
 
 function renderAuditChecklist() {
@@ -1869,6 +1904,15 @@ function deletePhysician(docId) {
   showToast("已刪除醫師資料");
 }
 
+const PRE_MED_CHECKS = [
+  ["hbv", "B 型肝炎（HBV）", "HBV"],
+  ["tb", "結核（TB）", "TB"],
+  ["cbc", "全血球計數（CBC）", "CBC"],
+  ["lft", "肝功能（LFT）", "LFT"]
+];
+document.getElementById("casePreMedItems").innerHTML = PRE_MED_CHECKS.map(([key, label]) =>
+  `<label><input type="checkbox" id="caseCheck_${key}"> <span>${label}</span></label>`).join("");
+
 const CASE_FIELDS = {
   type: "caseType", date: "caseDate", docId: "caseDocId", mrn: "caseMrn",
   loc: "caseLoc", role: "caseRole", dx: "caseDx", rx: "caseRx",
@@ -1898,6 +1942,12 @@ function openCaseModal(caseId = null) {
   } else {
     document.getElementById("caseDate").value = formatLocalDate(new Date());
   }
+  for (const [key] of PRE_MED_CHECKS) {
+    document.getElementById("caseCheck_" + key).checked =
+      Array.isArray(selected?.preMedChecks) && selected.preMedChecks.includes(key);
+  }
+  document.getElementById("caseLabStatus").value = ["none", "abnormal"].includes(selected?.preMedLabStatus) ? selected.preMedLabStatus : "";
+  document.getElementById("caseLabDetail").value = selected?.preMedLabDetail || "";
   updateCaseFormHints();
   openModal("caseModal");
   document.getElementById("caseType").focus();
@@ -1910,19 +1960,22 @@ function updateCaseFormHints() {
   const rxInput = document.getElementById("caseRx");
   const noteLbl = document.getElementById("caseNoteLabel");
   const noteInput = document.getElementById("caseNote");
+  const preMed = document.getElementById("casePreMed");
+  preMed.hidden = preMed.disabled = t !== "IMM";
+  updatePreMedLabFields();
   noteLbl.textContent = t === "IMM" ? "備註（起始方案補充／事件摘要）" : "事件摘要／檢核備註";
   noteInput.placeholder = t === "IMM"
-    ? "補充起始方案與後續調整的差異；如有不良事件，記錄摘要"
+    ? "補充起始方案、用藥前檢核的例外或待追蹤事項，以及不良事件摘要"
     : "例：無；或填寫處置摘要與 RCA 進度";
   rxInput.placeholder = {
-    IMM: "記錄起始藥名、劑量與單位、途徑、頻率及用藥前檢核摘要",
+    IMM: "記錄起始藥名、劑量與單位、途徑及頻率",
     TPE: "記錄起始交換量、頻率、替代液及抗凝方式",
     EHD: "記錄起始透析時間、UF、K 浴、血流與抗凝",
     CRRT: "記錄起始模式、劑量、UF、抗凝或處方單號"
   }[t] || "";
   if (t === "IMM") {
     locLbl.textContent = "藥物群（類固醇Pulse / CYC / MMF / TAC / Rituximab）";
-    rxLbl.textContent = "起始用藥方案／用藥前檢核摘要（HBV／TB／CBC／LFT）";
+    rxLbl.textContent = "起始用藥方案";
   } else if (t === "TPE") {
     locLbl.textContent = "地點（ICU / 病房 / 透析室）";
     rxLbl.textContent = "處方要點（交換量 / 頻率 / 替代液 / 抗凝）";
@@ -1935,6 +1988,15 @@ function updateCaseFormHints() {
   }
 }
 
+function updatePreMedLabFields() {
+  const show = document.getElementById("caseType").value === "IMM" &&
+    document.getElementById("caseLabStatus").value === "abnormal";
+  const detail = document.getElementById("caseLabDetail");
+  document.getElementById("caseLabDetailGroup").style.display = show ? "" : "none";
+  detail.disabled = !show;
+  detail.required = show;
+}
+
 function saveCase(e) {
   e.preventDefault();
   const data = Object.fromEntries(Object.entries(CASE_FIELDS).map(([key, fieldId]) =>
@@ -1943,6 +2005,18 @@ function saveCase(e) {
       !state.physicians.some(d => d.id === data.docId)) {
     showToast("請核對項目、治療起始日、醫師、遮碼病歷號及診斷。");
     return;
+  }
+  if (data.type === "IMM") {
+    data.preMedChecks = PRE_MED_CHECKS.filter(([key]) => document.getElementById("caseCheck_" + key).checked)
+      .map(([key]) => key);
+    data.preMedLabStatus = document.getElementById("caseLabStatus").value;
+    const detail = document.getElementById("caseLabDetail");
+    data.preMedLabDetail = data.preMedLabStatus === "abnormal" ? detail.value.trim() : "";
+    if (data.preMedLabStatus === "abnormal" && !data.preMedLabDetail) {
+      showToast("請註記異常檢驗項目。");
+      detail.focus();
+      return;
+    }
   }
   const editing = editingCaseId !== null;
   const nextCases = state.cases.slice();
