@@ -871,7 +871,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">四項高風險醫療行為 — 近 2 年案例清冊</div>
-          <div class="card-subtitle">新增或刪除案例時，主名冊之「近 2 年案例數」與「需補強警示」將即時連動更新</div>
+          <div class="card-subtitle">已登錄案例可按「編輯」更正；新增、編輯或刪除後，主名冊的案例數與警示會同步更新。</div>
         </div>
         <button class="btn btn-accent btn-sm no-print" onclick="openCaseModal()">＋ 登錄新案例</button>
       </div>
@@ -1079,7 +1079,7 @@
 <div class="modal-backdrop" id="caseModal" onclick="if(event.target===this) closeModal('caseModal')">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>登錄高風險醫療行為案例</h2>
+      <h2 id="caseModalTitle">登錄高風險醫療行為案例</h2>
       <button class="modal-close" onclick="closeModal('caseModal')">&times;</button>
     </div>
     <form id="caseForm" onsubmit="saveCase(event)">
@@ -1146,7 +1146,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" onclick="closeModal('caseModal')">取消</button>
-        <button type="submit" class="btn btn-accent">登錄並更新儀表板</button>
+        <button type="submit" class="btn btn-accent" id="caseSubmit">登錄並更新儀表板</button>
       </div>
     </form>
   </div>
@@ -1609,7 +1609,7 @@ function renderCases() {
     return;
   }
 
-  tbody.innerHTML = filtered.map(c => `
+  tbody.innerHTML = filtered.map((c, index) => `
     <tr>
       <td><span class="badge ${c.type==='CRRT'||c.type==='EHD' ? 'badge-amber' : 'badge-coral'}">${PROC_META[c.type].name}</span></td>
       <td style="white-space:nowrap;">${escapeHtml(c.date)}</td>
@@ -1621,10 +1621,17 @@ function renderCases() {
       <td style="font-size:0.82rem;max-width:240px;">${escapeHtml(c.rx)}${c.note ? `<div style="color:var(--text-muted);margin-top:2px;">註：${escapeHtml(c.note)}</div>` : ''}</td>
       <td class="text-center">${c.ae === "Y" ? `<span class="badge badge-red">Y 通報</span>` : `<span class="badge badge-green">N</span>`}</td>
       <td class="text-center no-print">
-        <button class="btn btn-danger-outline btn-sm" onclick="deleteCase('${c.id}')">刪除</button>
+        <button type="button" class="btn btn-outline btn-sm" data-edit-case="${index}">編輯</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-delete-case="${index}">刪除</button>
       </td>
     </tr>
   `).join("");
+  tbody.querySelectorAll("[data-edit-case]").forEach(btn => {
+    btn.onclick = () => openCaseModal(filtered[Number(btn.dataset.editCase)].id);
+  });
+  tbody.querySelectorAll("[data-delete-case]").forEach(btn => {
+    btn.onclick = () => deleteCase(filtered[Number(btn.dataset.deleteCase)].id);
+  });
 }
 
 function renderAuditChecklist() {
@@ -1853,15 +1860,38 @@ function deletePhysician(docId) {
   showToast("已刪除醫師資料");
 }
 
-function openCaseModal() {
+const CASE_FIELDS = {
+  type: "caseType", date: "caseDate", docId: "caseDocId", mrn: "caseMrn",
+  loc: "caseLoc", role: "caseRole", dx: "caseDx", rx: "caseRx",
+  ae: "caseAe", reviewer: "caseReviewer", note: "caseNote"
+};
+let editingCaseId = null;
+
+function openCaseModal(caseId = null) {
+  const selected = caseId === null ? null : state.cases.find(c => c.id === caseId);
+  if (caseId !== null && !selected) {
+    showToast("找不到原案例，請重新選擇。");
+    return;
+  }
   if (state.physicians.length === 0) {
     alert("請先新增至少一位授權醫師！");
     return;
   }
-  document.getElementById("caseForm").reset();
-  document.getElementById("caseDate").value = new Date().toISOString().slice(0, 10);
+  editingCaseId = caseId;
+  const form = document.getElementById("caseForm");
+  form.reset();
+  document.getElementById("caseModalTitle").textContent = selected ? "編輯案例紀錄" : "登錄高風險醫療行為案例";
+  document.getElementById("caseSubmit").textContent = selected ? "儲存更正並更新儀表板" : "登錄並更新儀表板";
+  if (selected) {
+    for (const [key, fieldId] of Object.entries(CASE_FIELDS)) {
+      document.getElementById(fieldId).value = selected[key] ?? "";
+    }
+  } else {
+    document.getElementById("caseDate").value = new Date().toISOString().slice(0, 10);
+  }
   updateCaseFormHints();
   openModal("caseModal");
+  document.getElementById("caseType").focus();
 }
 
 function updateCaseFormHints() {
@@ -1885,25 +1915,35 @@ function updateCaseFormHints() {
 
 function saveCase(e) {
   e.preventDefault();
-  const newCase = {
-    id: "c_" + Date.now(),
-    type: document.getElementById("caseType").value,
-    date: document.getElementById("caseDate").value,
-    docId: document.getElementById("caseDocId").value,
-    mrn: document.getElementById("caseMrn").value.trim(),
-    loc: document.getElementById("caseLoc").value.trim(),
-    role: document.getElementById("caseRole").value,
-    dx: document.getElementById("caseDx").value.trim(),
-    rx: document.getElementById("caseRx").value.trim(),
-    ae: document.getElementById("caseAe").value,
-    reviewer: document.getElementById("caseReviewer").value.trim(),
-    note: document.getElementById("caseNote").value.trim()
-  };
-  state.cases.push(newCase);
-  saveState();
+  const data = Object.fromEntries(Object.entries(CASE_FIELDS).map(([key, fieldId]) =>
+    [key, document.getElementById(fieldId).value.trim()]));
+  if (!PROC_KEYS.includes(data.type) || !data.date || !data.mrn || !data.dx ||
+      !state.physicians.some(d => d.id === data.docId)) {
+    showToast("請核對項目、日期、醫師、遮碼病歷號及診斷。");
+    return;
+  }
+  const editing = editingCaseId !== null;
+  const nextCases = state.cases.slice();
+  if (editing) {
+    const index = nextCases.findIndex(c => c.id === editingCaseId);
+    if (index < 0) { showToast("原案例已不存在，未儲存。"); return; }
+    nextCases[index] = { ...nextCases[index], ...data };
+  } else {
+    const id = "c_" + (globalThis.crypto?.randomUUID?.() ?? (Date.now() + "_" + Math.random().toString(36).slice(2)));
+    nextCases.push({ id, ...data });
+  }
+  const nextState = { ...state, cases: nextCases };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+  } catch {
+    showToast("本機儲存失敗，原資料未變更。請開放瀏覽器儲存後再試。");
+    return;
+  }
+  state = nextState;
+  editingCaseId = null;
   closeModal("caseModal");
   renderAll();
-  showToast(`已登錄 ${PROC_META[newCase.type].name} 案例，名冊已同步更新`);
+  showToast(editing ? "已儲存更正，名冊已同步更新" : `已登錄 ${PROC_META[data.type].name} 案例，名冊已同步更新`);
 }
 
 function deleteCase(caseId) {
